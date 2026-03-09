@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>現代 BMI 計算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .result-badge {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="glass-card w-full max-w-md p-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2 text-center">BMI 計算器</h1>
+        <p class="text-gray-500 text-center mb-8">了解您的身體質量指數</p>
+
+        <div class="space-y-6">
+            <!-- 身高輸入 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">身高 (公分)</label>
+                <div class="relative">
+                    <input type="number" id="height" placeholder="例如：175" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                    <span class="absolute right-4 top-3 text-gray-400">cm</span>
+                </div>
+            </div>
+
+            <!-- 體重輸入 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">體重 (公斤)</label>
+                <div class="relative">
+                    <input type="number" id="weight" placeholder="例如：70" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                    <span class="absolute right-4 top-3 text-gray-400">kg</span>
+                </div>
+            </div>
+
+            <button onclick="calculateBMI()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transform active:scale-95 transition">
+                開始計算
+            </button>
+
+            <!-- 結果顯示區域 -->
+            <div id="resultArea" class="hidden mt-8 p-6 border-t border-gray-100 text-center">
+                <p class="text-gray-500 text-sm uppercase tracking-wider mb-1">您的 BMI 指數為</p>
+                <h2 id="bmiValue" class="text-5xl font-black text-blue-600 mb-4">22.5</h2>
+                
+                <div id="statusBadge" class="inline-block px-4 py-1 rounded-full text-white font-semibold text-sm mb-4">
+                    體重正常
+                </div>
+                
+                <div class="bg-gray-50 rounded-2xl p-4 text-left">
+                    <p id="adviceText" class="text-gray-600 text-sm leading-relaxed">
+                        您的體重在理想範圍內，請繼續保持均衡飲食與規律運動。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 錯誤提示 -->
+            <div id="errorMessage" class="hidden mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm text-center">
+                請輸入有效的身高和體重數值。
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+            <p class="text-xs text-gray-400">BMI 公式 = 體重(kg) / 身高(m)²</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const heightInput = document.getElementById('height');
+            const weightInput = document.getElementById('weight');
+            const resultArea = document.getElementById('resultArea');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+
+            // 隱藏之前的結果與錯誤
+            resultArea.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+
+            if (isNaN(height) || isNaN(weight) || height <= 0 || weight <= 0) {
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // 計算 BMI (身高公分轉公尺)
+            const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+            
+            displayResult(bmi);
+        }
+
+        function displayResult(bmi) {
+            const resultArea = document.getElementById('resultArea');
+            const bmiValue = document.getElementById('bmiValue');
+            const statusBadge = document.getElementById('statusBadge');
+            const adviceText = document.getElementById('adviceText');
+
+            bmiValue.innerText = bmi;
+            resultArea.classList.remove('hidden');
+
+            let status = "";
+            let color = "";
+            let advice = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                color = "bg-blue-400";
+                advice = "建議攝取足夠熱量並搭配適度運動來增加肌肉質量，諮詢營養師可以獲得更具體的幫助。";
+            } else if (bmi >= 18.5 && bmi < 24) {
+                status = "理想體重";
+                color = "bg-green-500";
+                advice = "您的體重非常標準！請繼續維持良好的飲食習慣及定期運動，這對長期健康非常有益。";
+            } else if (bmi >= 24 && bmi < 27) {
+                status = "體重過重";
+                color = "bg-yellow-500";
+                advice = "您的體重略高於理想標準。建議調整飲食比例，減少精緻澱粉並增加蔬菜攝取量。";
+            } else if (bmi >= 27 && bmi < 30) {
+                status = "輕度肥胖";
+                color = "bg-orange-500";
+                advice = "體重已進入肥胖範圍。建議開始規劃規律的減脂計畫，包括每週至少 150 分鐘的中等強度運動。";
+            } else if (bmi >= 30 && bmi < 35) {
+                status = "中度肥胖";
+                color = "bg-red-500";
+                advice = "您的體重可能已對健康造成負擔。建議諮詢專業醫師或減重門診，系統性地進行體重管理。";
+            } else {
+                status = "重度肥胖";
+                color = "bg-red-700";
+                advice = "重度肥胖會增加罹患心血管疾病與糖尿病的風險。請務必尋求醫療專業建議，進行全面性的健康檢查。";
+            }
+
+            statusBadge.innerText = status;
+            statusBadge.className = `inline-block px-4 py-1 rounded-full text-white font-semibold text-sm mb-4 ${color}`;
+            adviceText.innerText = advice;
+            
+            // 滾動到結果位置
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 支援 Enter 鍵觸發計算
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                calculateBMI();
+            }
+        });
+    </script>
+</body>
+</html>
